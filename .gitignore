@@ -1,0 +1,17 @@
+.env
+.env.*
+*.pem
+*.key
+*.p12
+*.pfx
+*.sqlite*
+*.sql
+*.log
+*.bak*
+*.bundle
+node_modules/
+dist/
+coverage/
+uploads/
+backups/
+audit-reports/

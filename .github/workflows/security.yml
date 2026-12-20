@@ -1,0 +1,89 @@
+name: Security review
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+  schedule:
+    - cron: '23 7 * * 1'
+
+permissions:
+  contents: read
+
+jobs:
+  review:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+
+      - name: Install versioned tools outside the checkout
+        working-directory: ${{ runner.temp }}
+        run: |
+          set -euo pipefail
+          mkdir -p audit-bin
+          curl -fsSL --retry 3 https://github.com/gitleaks/gitleaks/releases/download/v8.30.1/gitleaks_8.30.1_linux_x64.tar.gz -o gitleaks.tgz
+          echo '551f6fc83ea457d62a0d98237cbad105af8d557003051f41f3e7ca7b3f2470eb  gitleaks.tgz' | sha256sum -c -
+          tar -xzf gitleaks.tgz -C audit-bin gitleaks
+          curl -fsSL --retry 3 https://github.com/aquasecurity/trivy/releases/download/v0.77.0/trivy_0.77.0_Linux-64bit.tar.gz -o trivy.tgz
+          echo 'c9504e6ff8184b91e8e7266c84ad8538f76347f1e5488e07cb083855883cd9a6  trivy.tgz' | sha256sum -c -
+          tar -xzf trivy.tgz -C audit-bin trivy
+          python3 -m venv audit-venv
+          audit-venv/bin/pip install --only-binary=:all: 'semgrep==1.190.0'
+          revision=bcee624f7732fd29d7fea9a3256a4aa9d3a9bbe3
+          curl -fsSL --retry 3 "https://codeload.github.com/semgrep/semgrep-rules/zip/$revision" -o rules.zip
+          echo '4a4b3bb57c77a14303a6554559890fc51b80728c7cd59b4debbeba5fcd49d8d3  rules.zip' | sha256sum -c -
+          python3 - <<'PY'
+          from pathlib import Path, PurePosixPath
+          from zipfile import ZipFile
+
+          groups = {"javascript/lang/security", "javascript/browser/security",
+                    "typescript/react/security", "yaml/github-actions/security"}
+          covered = set()
+          with ZipFile("rules.zip") as archive:
+              for entry in archive.namelist():
+                  path = PurePosixPath(entry)
+                  group = "/".join(path.parts[1:4])
+                  if group not in groups or path.suffix not in {".yaml", ".yml"}:
+                      continue
+                  if ".." in path.parts or ".test." in path.name:
+                      continue
+                  target = Path("audit-rules").joinpath(*path.parts[1:])
+                  target.parent.mkdir(parents=True, exist_ok=True)
+                  target.write_bytes(archive.read(entry))
+                  covered.add(group)
+          if covered != groups:
+              raise SystemExit("Missing security rule group")
+          PY
+          echo "$RUNNER_TEMP/audit-bin" >> "$GITHUB_PATH"
+          echo "$RUNNER_TEMP/audit-venv/bin" >> "$GITHUB_PATH"
+
+      - name: Check files and full history for secrets
+        run: |
+          gitleaks dir --redact=100 --ignore-gitleaks-allow --max-archive-depth=2 .
+          gitleaks git --redact=100 --ignore-gitleaks-allow --log-opts='--all --full-history -m' .
+
+      - name: Review source patterns
+        env:
+          SEMGREP_SEND_METRICS: 'off'
+          SEMGREP_ENABLE_VERSION_CHECK: '0'
+        run: |
+          semgrep scan --oss-only --metrics=off --disable-version-check --config "$RUNNER_TEMP/audit-rules" --error --quiet --json --output "$RUNNER_TEMP/semgrep.json" .
+
+      - name: Check dependencies, settings and secrets
+        run: |
+          trivy fs --disable-telemetry --skip-version-check --no-progress --offline-scan --include-dev-deps --scanners vuln,misconfig,secret --severity HIGH,CRITICAL --exit-code 1 --format json --output "$RUNNER_TEMP/trivy.json" .
+
+      - name: Audit npm dependencies when present
+        run: |
+          set -euo pipefail
+          while IFS= read -r -d '' manifest; do
+            directory=$(dirname "$manifest")
+            if [[ ! -f "$directory/package-lock.json" ]]; then
+              echo 'A package manifest needs a reviewed dependency lockfile.' >&2
+              exit 1
+            fi
+            (cd "$directory" && npm audit --ignore-scripts --audit-level=high --registry=https://registry.npmjs.org)
+          done < <(git ls-files -z -- 'package.json' ':(glob)**/package.json')
