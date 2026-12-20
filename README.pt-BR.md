@@ -18,7 +18,7 @@ Uma anotação privada sobre um livro e uma conversa sobre esse livro têm final
 
 ## Referências das interfaces
 
-Três recortes de referências históricas de design mostram detalhes das interfaces. Cada recorte exclui os dados de conta. A quarta imagem ilustra o seletor de período presente no ambiente de desenvolvimento. As imagens documentam escolhas de design de diferentes versões.
+As imagens de HOME, IND e EXD são recortes de referências históricas de design. A imagem do UD é uma ilustração conceitual do seletor de período presente no ambiente de desenvolvimento. A aprovação das telas finais está pendente.
 
 | HOME · barra de navegação | IND · espaço privado |
 | --- | --- |
@@ -54,8 +54,9 @@ A pessoa escolhe se quer refletir, participar ou compartilhar. A autorização p
 | --- | --- |
 | Implementado | O código em desenvolvimento contém navegação entre as dimensões, processamento de mídia em segundo plano e controles de autorização para contribuições coletivas elegíveis. |
 | Em validação | Sete exemplos sintéticos exercitaram o processamento semântico. Um teve resultado parcialmente aceito. Outro exigiu uma segunda resposta após uma rejeição. O ensaio abrangeu exemplos construídos. |
-| Em desenvolvimento | HOME e UD combinam elementos implementados com dados demonstrativos. A experiência completa continua em desenvolvimento. |
-| Planejado | Apresentação internacional independente com personagens fictícios e dados locais. |
+| Em desenvolvimento | O desenvolvimento das experiências completas de HOME e UD continua. |
+| Demonstrativo | HOME e UD incluem dados de exemplo para ilustrar o funcionamento de elementos da interface. |
+| Planejado | Indexu Experience, uma apresentação internacional independente com personagens fictícios e dados locais. |
 
 ![Marcos de desenvolvimento de novembro e dezembro de 2026](visuals/milestones.svg)
 
@@ -67,4 +68,4 @@ A próxima revisão visual cobre a recepção. Seguem-se HOME, quatro personagen
 
 ## Instituição e propriedade intelectual
 
-A Indexu mantém esta apresentação do produto. Os materiais são proprietários. A vitrine não concede licença de código aberto para a plataforma ou para estes materiais. [Site institucional da Indexu](https://indexu.ai/)
+A Indexu mantém esta vitrine tecnológica. Os materiais são proprietários. Este repositório não concede licença para reutilizá-los ou redistribuí-los. Para tratar de parcerias ou solicitar autorização de uso de um material específico, utilize o [formulário de contato institucional](https://indexu.ai/pt-br/#contact).

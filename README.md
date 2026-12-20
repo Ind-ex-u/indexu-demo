@@ -18,7 +18,7 @@ A private note about a book and a conversation about that book serve different p
 
 ## Interface references
 
-Cropped historical design references show three interface details. Each crop excludes account details. The fourth image illustrates the period selector found in development. These images document design choices across versions.
+The HOME, IND and EXD images are crops of historical design references. The UD image is a conceptual illustration of the period selector found in development. Approval of the final screens is pending.
 
 | HOME · navigation bar | IND · private space |
 | --- | --- |
@@ -54,10 +54,13 @@ People choose whether to reflect, participate or share. Consent to semantic proc
 | --- | --- |
 | Implemented | Dimension navigation, dedicated media workers and authorization controls for eligible collective contributions exist in the development code. |
 | In validation | Seven synthetic examples exercised semantic processing. One produced a partially accepted result. Another required a second response after a rejection. The exercise covered constructed examples. |
-| In development | HOME and UD combine implemented interface elements with demonstration data. The full experience is being developed. |
-| Planned | An independent international walkthrough using fictional characters and local data. |
+| In development | Work continues on the full HOME and UD experiences. |
+| Demonstrative | HOME and UD include sample data to illustrate how their interface elements work. |
+| Planned | Indexu Experience, an independent international walkthrough using fictional characters and local data. |
 
 ![Development milestones from November and December 2026](visuals/milestones.svg)
+
+On 29 November, the project recorded the integration of semantic services. On 13 December, it defined manual contributions to the collective knowledge base. On 16 December, it set the scope of synthetic validation. On 17 December, it documented the semantic flow in local development.
 
 ## Roadmap and walkthrough
 
@@ -65,4 +68,4 @@ The next design review covers the welcome screen, followed by HOME, four Brazili
 
 ## Institution and intellectual property
 
-Indexu maintains this overview of its product. The materials are proprietary. This showcase grants no open-source license to the platform or to these materials. [Indexu institutional website](https://indexu.ai/)
+Indexu maintains this technology showcase. The materials are proprietary. This repository grants no license to reuse or redistribute them. For partnership inquiries or permission to use specific materials, use the [institutional contact form](https://indexu.ai/#contact).
